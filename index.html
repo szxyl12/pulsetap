@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#05050e">
 <title>님반속몇?</title>
+<meta name="description" content="당신의 반응속도는 과연 몇일까요?">
+<meta property="og:title" content="님반속몇?">
+<meta property="og:description" content="당신의 반응속도는 과연 몇일까요?">
 <style>
 * {box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 :root {
@@ -50,7 +53,7 @@ canvas {display:block; image-rendering:pixelated; pointer-events:none}
 #mascot {height:calc(10.6 * var(--u)); animation:bob 2.4s steps(6) infinite alternate}
 @keyframes bob {from{transform:translateY(-5%)} to{transform:translateY(4%)}}
 h1 {margin:calc(1.6 * var(--u)) 0 0}
-#logo {width:calc(78 * var(--u)); max-width:87vw; filter:drop-shadow(0 0 22px #7863ef20)}
+#logo {width:calc(64 * var(--u)); max-width:87vw; filter:drop-shadow(0 0 22px #7863ef20)}
 .tagline {
   color:#e2e2f5; font-size:clamp(13px,calc(2.32 * var(--u)),26px); margin:calc(2.4 * var(--u)) 0 calc(5.5 * var(--u));
   letter-spacing:-.035em; font-weight:600; text-shadow:0 2px 3px #000; line-height:1.4
@@ -122,7 +125,7 @@ h2 {margin:0 0 .95em; font-size:1.7em; letter-spacing:-.05em}
 #rotate canvas {width:4.2em; margin:0 auto 1.2em}
 @media (max-height:590px) {
   #menu {top:48%}
-  #logo {width:min(75vh,69vw)}
+  #logo {width:min(61vh,69vw)}
   #mascot {height:9vh}
   .tagline {margin:1.6vh 0 3.8vh}
   .durations {margin-bottom:2.5vh}
@@ -140,7 +143,7 @@ h2 {margin:0 0 .95em; font-size:1.7em; letter-spacing:-.05em}
   .time {height:36px}
   .primary {height:40px}
   #menu {top:51%}
-  #logo {width:69vh}
+  #logo {width:59vh}
   .tagline {margin-bottom:3vh}
   .sheet {font-size:13px; padding:12px 20px}
 }
@@ -278,6 +281,79 @@ input:focus-visible {outline:2px solid var(--mint)}
   #board th:last-child {width:27%}
   #board th:nth-child(2) {width:42%}
 }
+.crest {display:inline-block; width:1.95em; margin-right:.36em; vertical-align:middle}
+#best .crest {width:1.8em}
+#tier {white-space:nowrap}
+#records .row {align-items:center}
+#records .row .crest {width:2.4em}
+#records .row:has(.crest) {padding:.32em .2em}
+#board td .crest {width:1.7em; margin-right:.35em}
+#criteria[aria-pressed=true] {color:var(--mint)}
+.controls {width:clamp(292px,calc(48 * var(--u)),510px)}
+.startChoices {display:flex; gap:4%}
+.startChoices button {width:auto; flex:1; font-size:clamp(17px,calc(2.65 * var(--u)),32px)}
+#duelButton {color:#170d36; background:#b99aff; box-shadow:inset 0 3px #e2cdff,0 max(4px,.65vh) #7750c3,0 8px 24px #8a54ef24}
+#duelButton:hover {background:#cbb5ff}
+#duelTitle {margin-bottom:.6em}
+#duelSetup .primary {margin:1.15em 0}
+#joinForm {display:flex; gap:.5em}
+#roomCode {min-width:0; flex:1; text-align:center; padding:.8em .25em; background:#060614; border:1px solid #534e78; border-radius:10px; letter-spacing:.15em; user-select:text; -webkit-user-select:text}
+#joinRoom {border-radius:10px; background:#b99aff; color:#170d36; width:30%}
+#pinNumber {font-size:2.85em; letter-spacing:.14em; color:var(--mint); font-variant-numeric:tabular-nums}
+#duelError {margin-top:1em}
+#matchTitle {font-size:2.65em; margin-bottom:.4em}
+#matchTitle.pending {font-size:1.65em}
+.versus {display:grid; grid-template-columns:1fr auto 1fr; align-items:center; color:#c2c3e9}
+.versus strong {display:block; color:white; font-size:1.8em; margin-top:.16em}
+.versus span {font-style:italic; color:#897fba}
+#verdictInfo {margin:.7em 0 1.35em}
+#rival {display:flex; align-items:center; gap:.55em; color:#ccafff; font-size:.87em}
+#rival b {font-size:1.2em}
+#duelQuit {height:60%; font-size:.8em; padding:0 .75em; color:#ffadb5; background:#241623; border-radius:8px}
+#countdown {text-align:center}
+#countdown small {white-space:nowrap}
+@media(max-height:520px){
+  #records .row:has(.crest) {padding:.1em 0}
+  #records .row .crest {width:1.8em}
+  #records .sheet {max-height:95vh; overflow:auto}
+  #lobby .sheet,#verdict .sheet {padding:13px 22px}
+  #duelSetup .primary {margin:.8em 0 1em}
+  #matchTitle {margin-bottom:.2em}
+  #verdictInfo {margin:.5em 0 1em}
+}
+@media(max-width:740px){
+  #hud.dueling {gap:10px}
+  .dueling #levelUp,.dueling #total span {display:none}
+  .dueling #remaining {font-size:1.23em}
+  #rival {flex-direction:column; gap:1px}
+  #tier {padding:.2em .38em}
+  #board td .crest {width:1.45em}
+  .controls {max-width:88vw}
+}
+@media(max-width:510px) {
+  .dueling #progress {display:none}
+  .dueling #total {font-size:.98em}
+  .dueling #stage {font-size:.9em}
+}
+@media(max-height:405px) {
+  #records .sheet {padding:7px 18px}
+  #records .row:has(.crest) {padding:.06em 0}
+  #records .tabs {margin:.15em 0}
+  #records .tabs button {padding:.3em}
+  #records h2 {margin-bottom:.18em}
+  #records #cloudStatus {margin:.24em 0}
+  #records .actions .link {margin-top:0; min-height:32px}
+}
+@media(max-height:355px) {
+  #records .row:has(.crest) {padding:0}
+  #records .row .crest {width:1.62em}
+  #records .sheet {padding:5px 18px}
+  #records .tabs {margin:0}
+  #records .actions .link {min-height:29px}
+  #records #cloudStatus {margin:0}
+  #records h2 {margin-bottom:0}
+}
+
 </style>
 </head>
 <body>
@@ -292,14 +368,17 @@ input:focus-visible {outline:2px solid var(--mint)}
     </div>
     <div id="menu">
       <canvas id="mascot"></canvas>
-      <h1 aria-label="PULSE TAP"><canvas id="logo"></canvas></h1>
-      <p class="tagline">원이 사라지기 전에 <span class="accent">빠르게</span> 눌러보세요!</p>
+      <h1 aria-label="님반속몇?"><canvas id="logo"></canvas></h1>
+      <p class="tagline">당신의 <span class="accent">반응속도</span>는 과연 몇일까요?</p>
       <div class="controls">
         <div role="group" class="durations" aria-label="게임 시간">
           <button class="time" aria-pressed="true" data-seconds="30"><canvas></canvas>30초</button>
           <button class="time" aria-pressed="false" data-seconds="60"><canvas></canvas>60초</button>
         </div>
-        <button class="primary" id="start"><canvas data-icon="play"></canvas>게임 시작</button>
+        <div class="startChoices">
+          <button class="primary" id="start"><canvas data-icon="play"></canvas>게임 시작</button>
+          <button class="primary" id="duelButton">1 vs 1 대전</button>
+        </div>
         <div class="menuLinks">
           <button class="link" id="practice"><canvas data-icon="aim"></canvas>연습 게임</button>
           <button class="link" id="ranking"><canvas data-icon="bars"></canvas>리더보드</button>
@@ -311,14 +390,16 @@ input:focus-visible {outline:2px solid var(--mint)}
   <section id="game" hidden aria-label="게임 화면">
     <header id="hud">
       <div><div><span id="stage"></span><span id="levelUp">LEVEL UP!</span></div><div id="progress"></div></div>
+      <div id="rival" hidden>상대 <b id="rivalScore">0</b></div>
       <div id="remaining"></div>
       <div id="total"><span>점수</span><b id="score"></b></div>
       <button id="endPractice" hidden>연습 종료</button>
+      <button id="duelQuit" hidden>기권</button>
       <button id="pause" class="icon" aria-label="일시정지"><canvas data-icon="pause"></canvas></button>
       <div id="bar"></div>
     </header>
     <div id="field"><canvas id="fx"></canvas></div>
-    <div id="countdown" hidden><div><small>준비</small><span id="count"></span></div></div>
+    <div id="countdown" hidden><div><small id="countLabel">준비</small><span id="count"></span></div></div>
   </section>
   <div class="overlay" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <form class="sheet" id="credentials">
@@ -394,11 +475,46 @@ input:focus-visible {outline:2px solid var(--mint)}
       <button class="link back">닫기</button>
     </div>
   </div>
+  <div class="overlay" id="lobby" hidden role="dialog" aria-modal="true" aria-labelledby="duelTitle">
+    <div class="sheet">
+      <h2 id="duelTitle">1 vs 1 대전</h2>
+      <div id="duelSetup">
+        <p>방을 만들거나 상대의 PIN을 입력하세요.</p>
+        <button class="primary" id="makeRoom"></button>
+        <form id="joinForm">
+          <input id="roomCode" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN 6자리" aria-label="참가 PIN 6자리" required>
+          <button type="submit" id="joinRoom">참가</button>
+        </form>
+      </div>
+      <div id="waitingRoom" hidden>
+        <p id="pinLabel">상대에게 이 PIN을 알려주세요.</p>
+        <strong id="pinNumber"></strong>
+        <p id="waitingLabel" role="status"></p>
+      </div>
+      <p id="duelError" role="alert" class="note"></p>
+      <button id="exitLobby" class="link">닫기</button>
+    </div>
+  </div>
+  <div class="overlay" id="verdict" hidden role="dialog" aria-modal="true" aria-labelledby="matchTitle">
+    <div class="sheet">
+      <h2 id="matchTitle" role="status"></h2>
+      <div class="versus">
+        <div>내 점수<strong id="myFinal"></strong></div>
+        <span>VS</span>
+        <div>상대 점수<strong id="theirFinal"></strong></div>
+      </div>
+      <p id="verdictInfo"></p>
+      <button id="playAgain" class="primary">새 대전</button>
+      <button id="exitMatch" class="link">처음으로</button>
+    </div>
+  </div>
+
   <div class="overlay" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <div class="sheet">
       <h2 id="guideTitle">게임 방법</h2>
       <ul class="rules">
-        <li>30초 또는 60초를 선택하세요. 각 모드의 최고 점수로 랭크가 정해져요.</li>
+        <li>개인전 최고 점수로 시간별 티어가 정해져요.</li>
+        <li>대전은 방장이 시간을 고르고 6자리 PIN을 공유하세요. 두 명이 입장하면 자동으로 시작해요.</li>
         <li>바깥 테두리가 사라지기 전에 원을 클릭하거나 터치하세요.</li>
         <li>빠르게 누를수록 한 번에 <b class="accent">최대 1,000점</b>을 얻어요.</li>
         <li><b class="accent">10개</b>마다 레벨이 오르고 원이 더 빨리 사라져요.</li>
@@ -538,31 +654,127 @@ function paintBrand() {
   stamp(ctx,['x'],7,4,'#fff');
   stamp(ctx,['x'],30,12,'#fff');
   const letters={
-    P:['11111110','11111111','11000011','11000011','11111111','11111110','11000000','11000000','11000000'],
-    U:['11000011','11000011','11000011','11000011','11000011','11000011','11000011','11111111','01111110'],
-    L:['1100000','1100000','1100000','1100000','1100000','1100000','1100000','1111111','1111111'],
-    S:['01111111','11111111','11000000','11111110','01111111','00000011','00000011','11111111','11111110'],
-    E:['1111111','1111111','1100000','1100000','1111110','1111110','1100000','1111111','1111111'],
-    T:['11111111','11111111','00011000','00011000','00011000','00011000','00011000','00011000','00011000'],
-    A:['00111100','01111110','11100111','11000011','11000011','11111111','11111111','11000011','11000011']
+    '님':[
+      '###..........###',
+      '###..........###',
+      '###..........###',
+      '###..........###',
+      '###..........###',
+      '###..........###',
+      '###########..###',
+      '###########..###',
+      '###########..###',
+      '................',
+      '.###############',
+      '.###############',
+      '.###.........###',
+      '.###.........###',
+      '.###.........###',
+      '.###.........###',
+      '.###############',
+      '.###############'
+    ],
+    '반':[
+      '###....###..###..',
+      '###....###..###..',
+      '###....###..###..',
+      '##########..#####',
+      '##########..#####',
+      '###....###..#####',
+      '###....###..###..',
+      '##########..###..',
+      '##########..###..',
+      '............###..',
+      '.###........###..',
+      '.###.............',
+      '.###.............',
+      '.###.............',
+      '.###.............',
+      '.##############..',
+      '.##############..',
+      '.##############..'
+    ],
+    '속':[
+      '.......###.......',
+      '......#####......',
+      '.....#######.....',
+      '...#####.#####...',
+      '.#####.....#####.',
+      '####.........####',
+      '.................',
+      '.......###.......',
+      '.......###.......',
+      '#################',
+      '#################',
+      '.................',
+      '.###############.',
+      '.###############.',
+      '.###############.',
+      '.............###.',
+      '.............###.',
+      '.............###.'
+    ],
+    '몇':[
+      '##########....###',
+      '##########.######',
+      '###....###.######',
+      '###....###....###',
+      '###....###....###',
+      '###....###.######',
+      '##########.######',
+      '##########....###',
+      '..............###',
+      '......#####......',
+      '......#####......',
+      '.................',
+      '.###############.',
+      '.###############.',
+      '.....#######.....',
+      '...#####.#####...',
+      '.#####.....#####.',
+      '####.........####'
+    ],
+    '?':[
+      '..#########..',
+      '.###########.',
+      '#############',
+      '####.....####',
+      '####.....####',
+      '.........####',
+      '........#####',
+      '......######.',
+      '.....######..',
+      '....#####....',
+      '....####.....',
+      '....####.....',
+      '.............',
+      '.............',
+      '....####.....',
+      '....####.....',
+      '....####.....',
+      '....####.....'
+    ]
   };
   const logo=$('logo');
-  logo.width=296;
-  logo.height=46;
+  const title=document.querySelector('h1').getAttribute('aria-label');
+  const spacing=3;
+  const glyphs=[...title].map(char=>letters[char]);
+  logo.width=4*(glyphs.reduce((width,glyph)=>width+glyph[0].length,0)+spacing*(glyphs.length-1));
+  logo.height=80;
   const ink=logo.getContext('2d');
-  for (const depth of [8,5,0]) {
-    let x=1;
-    for(const char of 'PULSE TAP') {
-      if(char===' ') {x+=12;continue}
-      const glyph=letters[char];
-      const green=x>176;
-      glyph.forEach((row,j)=> {
-        if (green) ink.fillStyle=depth===8?'#084458':depth?'#119780':j===0?'#9affde':j<5?'#5bffd2':'#39ebbc';
-        else ink.fillStyle=depth===8?'#332669':depth?'#7868bc':j<5?'#fff':j<8?'#ebeaff':'#d2d1ff';
-        [...row].forEach((v,i)=>{if(v==='1') ink.fillRect(x+i*4,j*4+depth,4,4)});
+  for(const depth of [5,3,0]){
+    let x=0;
+    glyphs.forEach((glyph,index)=>{
+      const mintLetter=index>=3;
+      glyph.forEach((row,y)=>{
+        if(mintLetter) ink.fillStyle=depth===5?'#084458':depth?'#119780':y<2?'#9affde':y<10?'#5bffd2':'#39ebbc';
+        else ink.fillStyle=depth===5?'#332669':depth?'#7868bc':y<10?'#fff':y<16?'#ebeaff':'#d2d1ff';
+        for(let i=0;i<row.length;i++){
+          if(row[i]==='#') ink.fillRect(x+i*4,y*4+depth,4,4);
+        }
       });
-      x+=glyph[0].length*4+5;
-    }
+      x+=(glyph[0].length+spacing)*4;
+    });
   }
 }
 paintBrand();
@@ -749,13 +961,185 @@ const format=value=>value.toLocaleString('ko-KR');
 const storageKey=seconds=>'pulse-tap.best.'+seconds;
 const tiers=[
   {name:'미배정',points:0,color:'#c0bedb'},
-  {name:'브론즈',points:1,color:'#ffb485'},
-  {name:'실버',points:12000,color:'#dee7ff'},
-  {name:'골드',points:22000,color:'#ffda63'},
-  {name:'플래티넘',points:32000,color:'#69ffd7'},
-  {name:'다이아몬드',points:42000,color:'#64c8ff'},
-  {name:'마스터',points:55000,color:'#e59bff'}
+  {name:'브론즈',points:1,color:'#ffb485',dark:'#793926',shade:'#cb6b38',light:'#ffdfb5'},
+  {name:'실버',points:10000,color:'#dee7ff',dark:'#566083',shade:'#8998b8',light:'#f8ffff'},
+  {name:'골드',points:19000,color:'#ffda63',dark:'#a1501f',shade:'#ed9426',light:'#fff7be'},
+  {name:'플래티넘',points:28000,color:'#69ffd7',dark:'#166373',shade:'#13b3a3',light:'#cdfff3'},
+  {name:'다이아몬드',points:37000,color:'#64c8ff',dark:'#2343a5',shade:'#347bed',light:'#d3fbff'},
+  {name:'마스터',points:48000,color:'#e59bff',dark:'#6125ad',shade:'#a352eb',light:'#ffe7ff'},
+  {name:'그랜드 마스터',points:60000,color:'#ff4d59',dark:'#8b162f',shade:'#df183b',light:'#ffb7a0'}
 ];
+
+// Symmetric 25-pixel crests. Each row describes the left half and center.
+const crests=[
+  [],
+  [
+    '..........hhh',
+    '........hhccc',
+    '.....hhhcccsh',
+    '.....hcssdddc',
+    '.....hcsddddc',
+    '.....hcsdddhh',
+    '.....hcsddhcc',
+    '.....hcsdddsd',
+    '.....dcsddddd',
+    '......dcsdddc',
+    '......dccsddc',
+    '.......dccssc',
+    '........ddccs',
+    '..........ddc',
+    '............d'
+  ],
+  [
+    '............w',
+    '...........hh',
+    '.........hhcc',
+    '..wh....hccsd',
+    '..hch..hcsddc',
+    '...hchhcsddch',
+    '....hccsddchh',
+    '...hhscsdddch',
+    '....hccsddddc',
+    '.....dcsddddd',
+    '......dcsddhh',
+    '.......dcsdcc',
+    '........dccss',
+    '.........ddcc',
+    '...........dd'
+  ],
+  [
+    '............w',
+    '......h....hh',
+    '......ch..hhc',
+    '......hchhccc',
+    '.......hccsss',
+    '.hh....whhhhh',
+    '..hchh..ddcch',
+    '...hccshhccch',
+    '..hhhschcddch',
+    '....hcchcdhhh',
+    '.....ddhcdccc',
+    '....hhcscddcs',
+    '......dcsddds',
+    '.......dccssd',
+    '........ddccc',
+    '..........dss',
+    '............d'
+  ],
+  [
+    '............w',
+    '...........hh',
+    '..h.......hhc',
+    '..hh.....hccs',
+    '...hch..hccsd',
+    '.w..hchhcsdch',
+    '..hh.hccsdchh',
+    '...hcsccschww',
+    '....hccschwww',
+    '..hhhssccchwh',
+    '....hccsscchc',
+    '......dcsdccc',
+    '.....hcsddscs',
+    '.......ddcsds',
+    '.........dccc',
+    '..........dcs',
+    '...........ds',
+    '............d'
+  ],
+  [
+    '............w',
+    '...........hw',
+    '.h.......hhch',
+    '.hh....hhcsch',
+    '..hch..hhhhhh',
+    '..hccshwwcchh',
+    '...dshwccschw',
+    '.hh.hwwhhwhhh',
+    '..hccchhhcsch',
+    '...hscchhccsc',
+    '.hhhdscccchsc',
+    '...hcddccchsc',
+    '....dsddccchs',
+    '.....hhddcchs',
+    '.......dddcch',
+    '..........dcs',
+    '...........dc',
+    '............d'
+  ],
+  [
+    '............w',
+    '...h.......hw',
+    '...hh.....hhc',
+    'h...hc...hccs',
+    'hh..hcs.hccsd',
+    '.hch.hchssdhh',
+    '.hccs.hcdshww',
+    '..hccshcshwhc',
+    '...hshccchwhc',
+    '.hhhhccschwhc',
+    '..hccsccshwwh',
+    '...hscdcsshwh',
+    '....dshccsshh',
+    '...hccsdccssc',
+    '.....dshddcch',
+    '......hcshdds',
+    '........dhhsc',
+    '..........dcs',
+    '...........dc',
+    '............d'
+  ],
+  [
+    '............g',
+    '..h........gg',
+    '..hh......ghg',
+    '..hch....gchg',
+    'w.hcch..gchsg',
+    'hh.dschgssdgx',
+    'hch.hschddghh',
+    '.hccshcsgghww',
+    '.dccchcghcwwh',
+    'h..hssgchddhc',
+    '.hchccgcdhghc',
+    '..hcshgcdhgwg',
+    '...dsccgcdghg',
+    '.hhhccssgcdgc',
+    '...hssdhcgddg',
+    '....dghscdggh',
+    '.....ghddcccg',
+    '......d..dhcs',
+    '..........dgc',
+    '...........dg',
+    '............g'
+  ]
+];
+function tierBadge(tier){
+  const rows=crests[tiers.indexOf(tier)];
+  const badge=document.createElement('canvas');
+  badge.className='crest';
+  badge.width=25;
+  badge.height=21;
+  badge.setAttribute('aria-hidden','true');
+  const ctx=badge.getContext('2d');
+  const colors={w:'#fff',h:tier.light,c:tier.color,s:tier.shade,d:tier.dark,g:'#ffce55',x:'#44122d'};
+  const offset=Math.floor((21-rows.length)/2);
+  rows.forEach((row,y)=>{
+    for(let x=0;x<row.length;x++){
+      const shade=row[x];
+      if(shade==='.') continue;
+      ctx.fillStyle=colors[shade];
+      ctx.fillRect(x,y+offset,1,1);
+      if(x===12) continue;
+      ctx.fillStyle=colors[({h:'c',c:'s',s:'d'})[shade]||shade];
+      ctx.fillRect(24-x,y+offset,1,1);
+    }
+  });
+  return badge;
+}
+function rankLabel(element,tier,label=tier.name){
+  element.textContent=label;
+  if(tier.points) element.prepend(tierBadge(tier));
+}
+
 const projectURL='https://npygmndumdivneudmfdq.supabase.co';
 const publicKey='sb_publishable_TTI12EuIlTwi18ywjLFGDQ_rpoJlxVR';
 const scoreTable='pulse_tap_rounds';
@@ -913,6 +1297,7 @@ window.addEventListener('focus',()=>{if(['home','records','result'].includes(mod
 
 function changeAccount(user){
   if((user?.id||'')===accountId) return;
+  if(duel) resetDuel();
   const reopenBoard=mode==='login'&&loginFromBoard&&user;
   syncJob=null;
   pending.clear();
@@ -1045,7 +1430,7 @@ function refreshProfile(){
   $('userLabel').textContent=player||'로그인';
   $('bestValue').textContent=format(bestScores[duration]);
   const {tier}=rankFor(bestScores[duration]);
-  $('tier').textContent=tier.name;
+  rankLabel($('tier'),tier);
   document.documentElement.style.setProperty('--tier',tier.color);
 }
 function openRecords(criteria=false){
@@ -1054,7 +1439,7 @@ function openRecords(criteria=false){
   const best=bestScores[duration];
   const {tier,next}=rankFor(best);
   $('recordsTitle').textContent=(player||'게스트')+' · '+duration+'초';
-  $('rankName').textContent=tier.name+' '+format(best)+'점';
+  rankLabel($('rankName'),tier,tier.name+' '+format(best)+'점');
   $('nextRank').textContent=next;
   $('profileAction').textContent=player?'로그아웃':'로그인';
   $('recent').setAttribute('aria-pressed',String(!criteria));
@@ -1075,6 +1460,7 @@ function openRecords(criteria=false){
   if(criteria){
     for(const item of tiers.slice(1)){
       const line=row(item.name,format(threshold(item))+'점 이상');
+      line.firstChild.prepend(tierBadge(item));
       line.firstChild.style.color=item.color;
       if(item===tier) line.lastChild.textContent+=' ✓';
     }
@@ -1125,7 +1511,7 @@ function renderBoard(entries){
     badge.className='tierLabel';
     badge.style.color=tier.color;
     badge.textContent='('+tier.name+')';
-    row.insertCell().append(entry.nickname,badge);
+    row.insertCell().append(tierBadge(tier),entry.nickname,badge);
     row.insertCell().textContent=format(entry.score);
     row.insertCell().textContent=entry.avg_ms===null?'–':format(entry.avg_ms)+' ms';
     rows.append(row);
@@ -1236,7 +1622,7 @@ function show(modeName) {
   $('game').hidden=!$('home').hidden || mode==='result';
   $('land').hidden=$('stars').hidden=!$('game').hidden;
   $('game').inert=mode!=='play';
-  for(const id of ['guide','paused','result','countdown','login','records','trainer','board']) $(id).hidden=mode!==id;
+  for(const id of ['lobby','verdict','guide','paused','result','countdown','login','records','trainer','board']) $(id).hidden=mode!==id;
 }
 $('help').onclick=()=>{
   show('guide');
@@ -1258,6 +1644,206 @@ let fx=[];
 let countStart,countNumber;
 let lastStarFrame=0;
 const tau=2*Math.PI;
+let duel=null;
+const duelErrors={
+  missing:'PIN을 확인해 주세요. 방이 없거나 대기 시간이 지났어요.',
+  full:'이미 두 명이 참가한 방이에요.',
+  invalid:'PIN 6자리를 확인해 주세요.',
+  busy:'지금은 방을 만들 수 없어요. 잠시 후 다시 시도하세요.',
+  setup:'Supabase에서 최신 PulseTap-Setup.sql을 실행해 주세요.'
+};
+function openDuel(){
+  show('lobby');
+  $('roomCode').value='';
+  $('duelError').textContent='';
+  $('duelSetup').hidden=false;
+  $('waitingRoom').hidden=true;
+  $('exitLobby').textContent='닫기';
+  $('makeRoom').textContent=duration+'초 방 만들기';
+}
+function resetDuel(){
+  if(!duel) return;
+  clearTimeout(duel.timer);
+  clearTimeout(duel.confirmTimer);
+  duel=null;
+  $('hud').classList.remove('dueling');
+  $('duelQuit').hidden=$('rival').hidden=true;
+  $('pause').hidden=false;
+  $('countLabel').textContent='준비';
+}
+function createOrJoin(action,pin=''){
+  if(duel) return;
+  duel={key:crypto.randomUUID(),pin,action,seconds:duration,phase:'waiting',
+    lastResponse:performance.now(),rival:0,score:0,bestDelay:Infinity};
+  $('duelSetup').hidden=true;
+  $('waitingRoom').hidden=false;
+  $('duelError').textContent='';
+  $('exitLobby').textContent='취소';
+  $('pinNumber').textContent=pin;
+  $('pinLabel').textContent='서버에 연결 중…';
+  $('waitingLabel').textContent='';
+  pollMatch(duel);
+}
+async function matchRequest(match,action){
+  const sent=performance.now();
+  const response=await fetch(projectURL+'/rest/v1/rpc/pulse_tap_duel',{
+    method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},
+    body:JSON.stringify({p_action:action,p_key:match.key,p_pin:match.pin,
+      p_seconds:match.seconds,p_score:match.score}),
+    signal:AbortSignal.timeout(4800)
+  });
+  const data=await response.json();
+  if(!response.ok){
+    if(['PGRST202','42501','42883'].includes(data.code)) return {error:'setup'};
+    throw Error('서버 응답 오류');
+  }
+  const now=performance.now();
+  // Estimate the shared server clock from the fastest round trip.
+  if(!data.error&&now-sent<match.bestDelay){
+    match.bestDelay=now-sent;
+    match.offset=(sent+now)/2-data.server_ms;
+  }
+  return data;
+}
+function scheduleMatch(match,delay){
+  if(match!==duel) return;
+  clearTimeout(match.timer);
+  match.timer=setTimeout(()=>pollMatch(match),delay);
+}
+async function pollMatch(match){
+  if(duel!==match||match.busy) return;
+  match.busy=true;
+  const sentAction=match.action;
+  let data;
+  try {
+    data=await matchRequest(match,sentAction);
+  } catch {
+    if(match!==duel) return;
+    if(performance.now()-match.lastResponse>18000){
+      stopMatch('연결이 끊겼어요. 인터넷 연결을 확인하세요.');
+    } else {
+      if(mode==='lobby') $('duelError').textContent='연결을 다시 시도하고 있어요.';
+      if(mode==='verdict') $('verdictInfo').textContent='결과를 다시 확인하고 있어요.';
+      scheduleMatch(match,850);
+    }
+    return;
+  } finally {
+    match.busy=false;
+  }
+  if(match!==duel) return;
+  if(data.error) return stopMatch(duelErrors[data.error]||duelErrors.missing);
+  match.lastResponse=performance.now();
+  match.pin=data.pin;
+  match.seconds=data.seconds;
+  match.rival=data.opponent;
+  $('rivalScore').textContent=format(match.rival);
+  if(data.outcome==='cancelled') return stopMatch('대전이 취소됐거나 대기 시간이 끝났어요.');
+  if(data.outcome) return showOutcome(match,data);
+  if(sentAction==='create'||sentAction==='join') match.action='status';
+  if(match.phase==='waiting'){
+    $('duelError').textContent='';
+    $('pinLabel').textContent=data.host?'상대에게 이 PIN을 알려주세요.':'방에 입장했어요.';
+    $('pinNumber').textContent=match.pin;
+    $('waitingLabel').textContent=match.seconds+'초 대전 · '+(data.host?'상대 입장 대기 중…':'방장 응답 대기 중…');
+    if(data.start_ms){
+      match.phase='countdown';
+      match.seed=data.seed;
+      match.serverStart=data.start_ms;
+      match.start=match.serverStart+match.offset;
+      choose(match.seconds);
+      start(false);
+    }
+  } else if(match.phase==='countdown'){
+    match.start=match.serverStart+match.offset;
+  }
+  const interval=match.phase==='playing'?1300:match.phase==='finishing'?380:500;
+  scheduleMatch(match,match.action!==sentAction&&match.phase==='finishing'?0:interval);
+}
+function stopMatch(message){
+  resetDuel();
+  openDuel();
+  $('duelError').textContent=message;
+}
+function leaveLobby(){
+  if(duel){
+    if(duel.pin) matchRequest(duel,'leave').catch(()=>{});
+    resetDuel();
+  }
+  goHome();
+}
+function finishDuel(forfeit=false){
+  if(!duel||duel.phase==='finishing') return;
+  duel.phase='finishing';
+  duel.action=forfeit?'leave':'finish';
+  duel.score=round.score;
+  show('verdict');
+  $('matchTitle').className='pending';
+  $('matchTitle').style.color='#fff';
+  $('matchTitle').textContent='결과 확인 중…';
+  $('myFinal').textContent=format(duel.score);
+  $('theirFinal').textContent=format(duel.rival);
+  $('verdictInfo').textContent='두 플레이어의 점수를 확인하고 있어요.';
+  $('playAgain').hidden=$('exitMatch').hidden=true;
+  scheduleMatch(duel,0);
+}
+function showOutcome(match,data){
+  const draw=data.outcome==='draw';
+  const won=data.outcome===(data.host?'host':'guest');
+  const submitted=match.action==='finish';
+  const opponentLeft=match.phase==='playing';
+  resetDuel();
+  show('verdict');
+  $('matchTitle').className='';
+  $('matchTitle').textContent=draw?'무승부':won?'승리!':'패배';
+  $('matchTitle').style.color=draw?'#ffda63':won?'#42ff79':'#ff414e';
+  $('myFinal').textContent=format(data.score);
+  $('theirFinal').textContent=format(data.opponent);
+  $('verdictInfo').textContent=opponentLeft?'상대가 기권했어요.':
+    !submitted?'기권 처리되었습니다.':match.seconds+'초 대전 · 평균 반응속도 '+averageReaction();
+  $('playAgain').hidden=$('exitMatch').hidden=false;
+  beep(won?680:400,.35,won?1500:180);
+}
+function prepareMatch(){
+  $('hud').classList.add('dueling');
+  $('duelQuit').hidden=$('rival').hidden=false;
+  $('duelQuit').textContent='기권';
+  $('pause').hidden=true;
+  $('countLabel').textContent='1 vs 1  ·  '+duration+'초';
+  $('count').textContent='준비';
+  countNumber=4;
+}
+function nextCoordinate(){
+  if(!duel) return Math.random();
+  // Identical relative target sequences on different screen sizes.
+  duel.seed=duel.seed*16807%2147483647;
+  return duel.seed/2147483647;
+}
+$('duelButton').onclick=$('playAgain').onclick=openDuel;
+$('exitLobby').onclick=leaveLobby;
+$('exitMatch').onclick=goHome;
+$('makeRoom').onclick=()=>createOrJoin('create');
+$('roomCode').oninput=event=>{
+  event.target.value=event.target.value.replace(/\D/g,'').slice(0,6);
+};
+$('joinForm').onsubmit=event=>{
+  event.preventDefault();
+  const pin=$('roomCode').value;
+  if(!/^\d{6}$/.test(pin)){
+    $('duelError').textContent=duelErrors.invalid;
+    return;
+  }
+  createOrJoin('join',pin);
+};
+$('duelQuit').onclick=()=>{
+  if(!duel) return;
+  if(duel.confirmTimer) return finishDuel(true);
+  $('duelQuit').textContent='기권 확인';
+  duel.confirmTimer=setTimeout(()=>{
+    $('duelQuit').textContent='기권';
+    duel.confirmTimer=null;
+  },2200);
+};
+
 
 function fitField(){
   width=field.clientWidth;
@@ -1291,9 +1877,13 @@ function spawn(elapsed) {
   const previous=target;
   const limit=targetLimit(round.level);
   for(let attempt=0;attempt<15;attempt++){
-    target={u:Math.random(),v:Math.random(),born:elapsed,limit};
+    target={u:nextCoordinate(),v:nextCoordinate(),born:elapsed,limit};
     positionTarget();
-    if(!previous || Math.hypot(previous.x-target.x, previous.y-target.y)>Math.max(2.8*target.radius,height*.25)) break;
+    if(!previous) break;
+    const farEnough=duel
+      ? Math.hypot(previous.u-target.u,previous.v-target.v)>.28
+      : Math.hypot(previous.x-target.x,previous.y-target.y)>Math.max(2.8*target.radius,height*.25);
+    if(farEnough) break;
   }
 }
 function updateScore() {
@@ -1312,6 +1902,7 @@ function updateClock(elapsed) {
 function beginCountdown(){
   show('countdown');
   fitField();
+  if(duel) return prepareMatch();
   countStart=performance.now();
   countNumber=3;
   $('count').textContent=countNumber;
@@ -1337,6 +1928,7 @@ function expired(elapsed){
   return !round.practice&&elapsed>=duration*1000;
 }
 function pause(){
+  if(duel) return;
   if(mode==='play') {
     round.elapsed=performance.now()-round.start;
     if(expired(round.elapsed)) return finish();
@@ -1349,11 +1941,12 @@ function averageReaction(){
 }
 function displayRank(){
   const {tier,next}=rankFor(bestScores[duration]);
-  $('resultTier').textContent=tier.name;
+  rankLabel($('resultTier'),tier);
   $('resultTier').style.color=tier.color;
   $('rankInfo').textContent=' · '+next;
 }
 function finish(){
+  if(duel) return finishDuel();
   show('result');
   $('saveError').textContent='';
   $('resultRank').hidden=round.practice;
@@ -1405,6 +1998,7 @@ function tap(event){
   if(distance>target.radius+8) return;
   const gain=Math.round(1000-reaction*.62);
   round.score+=gain;
+  if(duel) duel.score=round.score;
   round.hits++;
   round.reactionSum+=reaction;
   fx.push({x:target.x,y:target.y,at:elapsed,gain,reaction:Math.round(reaction),radius:target.radius});
@@ -1478,10 +2072,11 @@ function draw(elapsed){
 function frame(){
   const now=performance.now();
   if(mode==='countdown') {
-    const number=3-Math.floor((now-countStart)/700);
+    const number=duel?Math.min(4,Math.ceil((duel.start-now)/1000)):3-Math.floor((now-countStart)/700);
     if(number<=0) {
       show('play');
-      round.start=now-round.elapsed;
+      if(duel) duel.phase='playing';
+      round.start=duel?duel.start:now-round.elapsed;
       if(!target) spawn(round.elapsed);
       beep(880,.13);
     } else if(countNumber!==number) {
@@ -1520,7 +2115,9 @@ window.addEventListener('resize',resize);
 window.addEventListener('keydown',e=>{
   if(e.repeat||!$('rotate').hidden) return;
   if(e.key==='Escape'){
-    if(mode==='guide') closeGuide();
+    if(mode==='lobby') leaveLobby();
+    else if(mode==='verdict'&&!duel) goHome();
+    else if(mode==='guide') closeGuide();
     else if(['trainer','login','records','board'].includes(mode)) goHome();
     else if(mode==='paused') beginCountdown();
     else pause();
