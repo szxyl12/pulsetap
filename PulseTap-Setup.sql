@@ -132,5 +132,132 @@ as $$
 $$;
 revoke all on function public.pulse_tap_leaderboard(integer) from public, anon;
 grant execute on function public.pulse_tap_leaderboard(integer) to anon, authenticated;
+
+-- 1대1 방. PIN은 입장에만 쓰고 각 참가자는 별도의 임의 키를 사용합니다.
+create table if not exists pulse_tap_private.duels (
+  pin text primary key,
+  host_key uuid not null unique,
+  guest_key uuid unique,
+  seconds smallint not null check (seconds in (30,60)),
+  seed integer not null default (1 + floor(random()*2147483646))::integer,
+  created_at timestamptz not null default clock_timestamp(),
+  host_seen timestamptz not null default clock_timestamp(),
+  start_at timestamptz,
+  host_score integer not null default 0,
+  guest_score integer not null default 0,
+  host_done boolean not null default false,
+  guest_done boolean not null default false,
+  outcome text check (outcome in ('host','guest','draw','cancelled'))
+);
+revoke all on pulse_tap_private.duels from public, anon, authenticated;
+alter table pulse_tap_private.duels enable row level security;
+create index if not exists pulse_tap_duel_created on pulse_tap_private.duels(created_at);
+
+create or replace function pulse_tap_private.duel_request(
+  p_action text, p_key uuid, p_pin text, p_seconds integer, p_score integer
+) returns jsonb
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare
+  room pulse_tap_private.duels%rowtype;
+  t timestamptz := clock_timestamp();
+  deadline timestamptz;
+  is_host boolean;
+  new_pin text;
+begin
+  if p_key is null or p_action is null or p_action not in ('create','join','status','finish','leave') then
+    return jsonb_build_object('error','invalid');
+  end if;
+  if p_action = 'create' then
+    if p_seconds is null or p_seconds not in (30,60) then
+      return jsonb_build_object('error','invalid');
+    end if;
+    delete from pulse_tap_private.duels where created_at < t - interval '10 minutes';
+    select * into room from pulse_tap_private.duels where host_key=p_key for update;
+    if not found then
+      for attempt in 1..10 loop
+        new_pin := lpad(floor(random()*1000000)::integer::text,6,'0');
+        insert into pulse_tap_private.duels(pin, host_key, seconds)
+          values(new_pin, p_key, p_seconds) on conflict do nothing returning * into room;
+        exit when found;
+        select * into room from pulse_tap_private.duels where host_key=p_key for update;
+        exit when found;
+      end loop;
+      if room.pin is null then return jsonb_build_object('error','busy'); end if;
+    end if;
+  else
+    select * into room from pulse_tap_private.duels where pin=p_pin for update;
+    if not found then return jsonb_build_object('error','missing'); end if;
+  end if;
+  t := clock_timestamp();
+  is_host := room.host_key = p_key;
+  if p_action='join' and room.guest_key is distinct from p_key then
+    if is_host or room.guest_key is not null then return jsonb_build_object('error','full'); end if;
+    if room.outcome is not null or room.host_seen < t - interval '12 seconds'
+       or room.created_at < t - interval '5 minutes' then
+      return jsonb_build_object('error','missing');
+    end if;
+    room.guest_key := p_key;
+  end if;
+  if not is_host and room.guest_key is distinct from p_key then
+    return jsonb_build_object('error','missing');
+  end if;
+  if room.outcome is null then
+    if p_action='leave' then
+      room.outcome := case when room.start_at is null or t < room.start_at then 'cancelled'
+                           when is_host then 'guest' else 'host' end;
+    elsif room.start_at is null then
+      if room.created_at < t - interval '5 minutes' or room.host_seen < t - interval '12 seconds' then
+        room.outcome := 'cancelled';
+      elsif is_host and room.guest_key is not null and p_action='status' then
+        -- 양쪽이 접속한 뒤 방장이 입장을 확인한 시점을 기준으로 출발합니다.
+        room.start_at := t + interval '4500 milliseconds';
+      end if;
+      if is_host then room.host_seen := t; end if;
+    elsif t >= room.start_at then
+      deadline := room.start_at + make_interval(secs => room.seconds);
+      if t >= deadline + interval '12 seconds' then
+        room.outcome := case when room.host_done then 'host' when room.guest_done then 'guest' else 'cancelled' end;
+      elsif p_score between 0 and 10000000 and p_action in ('status','finish') then
+        if is_host and not room.host_done then
+          room.host_score := greatest(room.host_score,p_score);
+          room.host_done := p_action='finish' and t>=deadline;
+        elsif not is_host and not room.guest_done then
+          room.guest_score := greatest(room.guest_score,p_score);
+          room.guest_done := p_action='finish' and t>=deadline;
+        end if;
+        if room.host_done and room.guest_done then
+          room.outcome := case when room.host_score>room.guest_score then 'host'
+                               when room.host_score<room.guest_score then 'guest' else 'draw' end;
+        end if;
+      end if;
+    end if;
+    update pulse_tap_private.duels
+       set guest_key=room.guest_key, host_seen=room.host_seen, start_at=room.start_at,
+           host_score=room.host_score, guest_score=room.guest_score,
+           host_done=room.host_done, guest_done=room.guest_done, outcome=room.outcome
+     where pin=room.pin;
+  end if;
+  return jsonb_build_object(
+    'pin',room.pin,'seconds',room.seconds,'seed',room.seed,'host',is_host,
+    'start_ms',extract(epoch from room.start_at)*1000,
+    'server_ms',extract(epoch from clock_timestamp())*1000,
+    'opponent',case when is_host then room.guest_score else room.host_score end,
+    'score',case when is_host then room.host_score else room.guest_score end,
+    'outcome',room.outcome
+  );
+end;
+$$;
+revoke all on function pulse_tap_private.duel_request(text,uuid,text,integer,integer) from public;
+grant execute on function pulse_tap_private.duel_request(text,uuid,text,integer,integer) to anon, authenticated;
+
+create or replace function public.pulse_tap_duel(
+  p_action text, p_key uuid, p_pin text, p_seconds integer, p_score integer
+) returns jsonb language sql volatile security invoker set search_path = ''
+as $$
+  select pulse_tap_private.duel_request(p_action,p_key,p_pin,p_seconds,p_score);
+$$;
+revoke all on function public.pulse_tap_duel(text,uuid,text,integer,integer) from public;
+grant execute on function public.pulse_tap_duel(text,uuid,text,integer,integer) to anon, authenticated;
 notify pgrst, 'reload schema';
 commit;
