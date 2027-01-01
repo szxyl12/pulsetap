@@ -354,6 +354,52 @@ input:focus-visible {outline:2px solid var(--mint)}
   #records h2 {margin-bottom:0}
 }
 
+#adminButton {
+  height:100%; color:#ffdc80; padding:0 .85em; border:1px solid #826735;
+  border-radius:10px; font-size:clamp(14px,1.95vh,20px); background:#2a2118
+}
+#adminPanel .sheet {
+  width:min(94vw,790px); padding:clamp(12px,3vh,26px); text-align:left;
+  max-height:94dvh; display:flex; flex-direction:column; gap:14px; font-size:clamp(14px,1.95vh,17px)
+}
+#adminPanel h2 {font-size:1.42em; margin:0}
+#adminPanel button,#adminPanel select,#adminPanel input {
+  border:1px solid #474664; border-radius:8px; padding:.55em .85em; background:#1c1b38;
+  font:inherit; color:#e6e4fc; white-space:nowrap; min-height:36px
+}
+#adminPanel input {background:#090919; min-width:0; flex:1; user-select:text; -webkit-user-select:text; font-size:16px}
+#adminPanel button:hover {border-color:var(--mint)}
+#adminPanel button:disabled {opacity:.45; cursor:default}
+#adminPanel button.danger {color:#ff9198; border-color:#693342; background:#301826}
+#adminPanel #adminConfirm {background:#ad2f4c; color:#fff; border-color:#eb4c6c}
+#adminPanel .restore {color:var(--mint); border-color:#297662}
+#adminPanel .adminLine {display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+#adminPanel .adminLine,.adminUser {flex-shrink:0}
+#adminPanel #adminClose {padding:.36em .66em}
+#adminPanel #adminCount {color:#b3b1d6; font-size:.93em}
+#adminPanel .push {margin-left:auto}
+#adminList {overflow:auto; min-height:60px; scrollbar-width:thin; scrollbar-color:#55547d #101023; touch-action:pan-y}
+.adminUser {display:flex; align-items:center; gap:9px; border-top:1px solid #2c2b48; padding:.7em 0}
+.adminUser div {flex:1; min-width:0; overflow-wrap:anywhere}
+.adminUser small {display:block; margin-top:4px; color:#bcb9da; font-weight:500}
+.adminUser strong {color:#ff909e; margin-right:.65em}
+#adminPanel p {margin:0}
+#adminNotice {color:var(--mint); text-align:center}
+#adminNotice:empty {display:none}
+#adminQuestion {line-height:1.7; margin-bottom:.7em; overflow-wrap:anywhere}
+#adminManagement {display:contents}
+#adminPanel #adminPrompt {overflow:auto}
+@media(max-height:500px){
+  #adminPanel .sheet {gap:6px}
+  #adminPanel button,#adminPanel select,#adminPanel input {padding:.34em .55em; min-height:32px}
+  .adminUser {padding:.45em 0}
+  #adminButton {padding:0 .6em}
+}
+@media(max-width:560px){
+  #adminPanel .sheet {overflow:auto}
+  #adminButton {font-size:12px; padding:0 .4em}
+  #adminPanel .adminLine,.adminUser {gap:5px}
+}
 </style>
 </head>
 <body>
@@ -362,6 +408,7 @@ input:focus-visible {outline:2px solid var(--mint)}
   <section id="home" aria-label="시작 화면">
     <button id="best" aria-label="최고 점수와 랭크 보기"><canvas data-icon="cup"></canvas><span id="bestLabel">최고 점수</span><strong id="bestValue">0</strong><span id="tier"></span></button>
     <div id="tools">
+      <button id="adminButton" hidden>관리자</button>
       <button id="account"><canvas data-icon="user"></canvas><span id="userLabel">로그인</span></button>
       <button id="sound" class="icon" aria-label="효과음 끄기" aria-pressed="true"><canvas></canvas></button>
       <button id="full" class="icon" aria-label="전체 화면"><canvas></canvas></button>
@@ -401,6 +448,41 @@ input:focus-visible {outline:2px solid var(--mint)}
     <div id="field"><canvas id="fx"></canvas></div>
     <div id="countdown" hidden><div><small id="countLabel">준비</small><span id="count"></span></div></div>
   </section>
+  <div class="overlay" id="adminPanel" hidden role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="sheet">
+      <header class="adminLine">
+        <h2 id="adminTitle">회원 관리</h2>
+        <span id="adminCount"></span>
+        <button id="adminClose" class="push" aria-label="관리자 창 닫기">✕</button>
+      </header>
+      <div id="adminManagement">
+        <form id="adminSearch" class="adminLine">
+          <input id="memberQuery" type="search" placeholder="아이디 또는 닉네임" maxlength="64" autocomplete="off" aria-label="회원 검색">
+          <button>검색</button>
+          <button type="button" id="showAll">전체</button>
+        </form>
+        <div id="adminList"></div>
+        <div class="adminLine">
+          <button id="adminPrev">이전</button>
+          <span id="adminPage"></span>
+          <button id="adminNext">다음</button>
+          <select id="resetSeconds" class="push" aria-label="초기화할 리더보드">
+            <option value="30">30초</option><option value="60">60초</option><option value="0">전체</option>
+          </select>
+          <button id="resetBoard" class="danger">리더보드 초기화</button>
+        </div>
+      </div>
+      <form id="adminPrompt" hidden>
+        <div id="adminQuestion"></div>
+        <div class="adminLine">
+          <input id="confirmWord" autocomplete="off" aria-label="확인 문구">
+          <button type="button" id="adminCancel">취소</button>
+          <button id="adminConfirm">확인</button>
+        </div>
+      </form>
+      <p id="adminNotice" role="status"></p>
+    </div>
+  </div>
   <div class="overlay" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <form class="sheet" id="credentials">
       <h2 id="loginTitle">로그인</h2>
@@ -1159,6 +1241,156 @@ let syncJob=null;
 let syncAgain=false;
 let guestStats;
 let serverStats;
+let adminPage=0;
+let adminQuery='';
+let adminOperation=null;
+let adminRevision=0;
+let adminSaving=false;
+
+function clearAdminView(){
+  adminRevision++;
+  adminOperation=null;
+  $('adminManagement').hidden=false;
+  $('adminPrompt').hidden=true;
+  $('adminList').replaceChildren();
+  $('adminCount').textContent='';
+  $('adminNotice').textContent='';
+  $('memberQuery').value='';
+  $('confirmWord').value='';
+}
+function memberName(member){
+  return member.nickname+' · '+(member.login_id||'기존 회원 '+member.id.slice(0,8));
+}
+function memberRow(member){
+  const line=document.createElement('div');
+  line.className='adminUser';
+  const detail=document.createElement('div');
+  const title=document.createElement('div');
+  if(member.blocked){
+    const badge=document.createElement('strong');
+    badge.textContent='차단됨';
+    title.append(badge);
+  }
+  title.append(member.nickname);
+  const info=document.createElement('small');
+  info.textContent=(member.login_id||'기존 회원 '+member.id.slice(0,8))+' · 기록 '+format(member.games)+'건';
+  detail.append(title,info);
+  line.append(detail);
+  for(const action of [member.blocked?'unblock':'block','clear']){
+    const button=document.createElement('button');
+    button.className=action==='clear'?'danger':action==='unblock'?'restore':'';
+    button.textContent={block:'차단',unblock:'차단 해제',clear:'기록 삭제'}[action];
+    button.disabled=action==='clear'&&!member.games;
+    button.onclick=()=>confirmAdmin(action,member);
+    line.append(button);
+  }
+  return line;
+}
+async function listMembers(page=0,message=''){
+  const revision=++adminRevision;
+  $('adminPrompt').hidden=true;
+  $('adminManagement').hidden=false;
+  $('adminNotice').textContent=message;
+  $('adminList').textContent='회원 목록을 불러오는 중…';
+  $('adminPrev').disabled=$('adminNext').disabled=true;
+  const {data,error}=await cloud.rpc('pulse_tap_admin',{
+    p_action:'list',p_page:page,p_query:adminQuery
+  }).abortSignal(AbortSignal.timeout(12000));
+  if(revision!==adminRevision||mode!=='adminPanel') return;
+  if(error){
+    $('adminList').textContent=error.code==='42501'?'관리자 권한을 확인해 주세요.':'목록을 불러오지 못했습니다. 다시 검색해 주세요.';
+    return;
+  }
+  const pages=Math.max(1,Math.ceil(data.total/20));
+  if(page>=pages) return listMembers(pages-1,message);
+  adminPage=page;
+  $('adminCount').textContent=format(data.total)+'명';
+  $('adminPage').textContent=(page+1)+' / '+pages;
+  $('adminPrev').disabled=page===0;
+  $('adminNext').disabled=page+1>=pages;
+  $('adminList').replaceChildren(...data.users.map(memberRow));
+  if(!data.users.length) $('adminList').textContent='표시할 회원이 없습니다.';
+  $('adminList').scrollTop=0;
+}
+function confirmAdmin(action,member){
+  adminRevision++;
+  const seconds=Number($('resetSeconds').value);
+  const target=member?memberName(member):(seconds?seconds+'초':'전체')+' 리더보드';
+  const [word,detail]={
+    block:['차단','이 계정의 로그인과 기록 저장을 막고 순위에서 숨깁니다. 나중에 차단을 해제할 수 있습니다.'],
+    unblock:['해제','이 계정의 로그인과 기록 저장을 허용하고 순위에 다시 반영합니다.'],
+    clear:['삭제','이 회원의 30초·60초 게임 기록과 최고 점수를 모두 삭제합니다. 계정은 유지되며 삭제한 기록은 복구할 수 없습니다.'],
+    reset:['초기화','이 순위표를 비우고 이후 기록으로 다시 집계합니다. 회원별 기록과 개인 티어는 유지됩니다.']
+  }[action];
+  const params={p_action:action,p_user:member?.id||null,p_seconds:action==='reset'?seconds:null,p_request:crypto.randomUUID()};
+  adminOperation={word,params};
+  $('adminNotice').textContent='';
+  $('adminManagement').hidden=true;
+  $('adminPrompt').hidden=false;
+  const name=document.createElement('b');
+  name.textContent=target;
+  name.className='accent';
+  $('adminQuestion').replaceChildren(name,document.createElement('br'),detail,document.createElement('br'),'계속하려면 “'+word+'”를 입력하세요.');
+  $('confirmWord').placeholder=word;
+  $('confirmWord').value='';
+  $('adminConfirm').textContent=word;
+  $('confirmWord').focus();
+}
+$('adminPrompt').onsubmit=async event=>{
+  event.preventDefault();
+  const operation=adminOperation;
+  if(!operation||adminSaving) return;
+  if($('confirmWord').value.trim()!==operation.word){
+    $('adminNotice').textContent='“'+operation.word+'”를 정확하게 입력하세요.';
+    return;
+  }
+  adminSaving=true;
+  $('adminNotice').textContent='처리 중…';
+  $('adminConfirm').disabled=$('adminCancel').disabled=$('adminClose').disabled=true;
+  try {
+    const {data,error}=await cloud.rpc('pulse_tap_admin',operation.params).abortSignal(AbortSignal.timeout(15000));
+    if(operation!==adminOperation) return;
+    if(error||!data?.ok){
+      $('adminNotice').textContent=error?.code==='42501'?'관리자 권한이 필요합니다.':'처리 결과를 확인할 수 없습니다. 다시 시도하세요.';
+      return;
+    }
+    adminOperation=null;
+    listMembers(adminPage,operation.word+' 완료');
+  } finally {
+    adminSaving=false;
+    $('adminConfirm').disabled=$('adminCancel').disabled=$('adminClose').disabled=false;
+  }
+};
+$('adminButton').onclick=()=>{
+  clearAdminView();
+  adminQuery='';
+  $('resetSeconds').value=String(duration);
+  show('adminPanel');
+  listMembers();
+};
+$('adminClose').onclick=goHome;
+$('resetBoard').onclick=()=>confirmAdmin('reset');
+$('adminCancel').onclick=()=>{
+  adminOperation=null;
+  listMembers(adminPage);
+};
+$('adminPrev').onclick=()=>listMembers(adminPage-1);
+$('adminNext').onclick=()=>listMembers(adminPage+1);
+$('adminSearch').onsubmit=event=>{
+  event.preventDefault();
+  adminQuery=$('memberQuery').value.trim();
+  listMembers();
+};
+$('showAll').onclick=()=>{
+  adminQuery=$('memberQuery').value='';
+  listMembers();
+};
+function blockedAccount(){
+  changeAccount(null);
+  openLogin();
+  $('loginError').textContent=loginMessages.blocked;
+  cloud.auth.signOut({scope:'local'}).catch(()=>{});
+}
 const pending=new Map();
 
 function emptyStats(){return {30:0,60:0,recent:[]}}
@@ -1243,6 +1475,11 @@ async function synchronize(job){
   let uploaded=false;
   const current=()=>job===syncJob&&owner===accountId;
   try {
+    const access=await cloud.rpc('pulse_tap_access').abortSignal(AbortSignal.timeout(10000));
+    if(!current()) return;
+    $('adminButton').hidden=access.data!=='admin';
+    if(access.data==='blocked') return blockedAccount();
+    if(access.error) throw access.error;
     do {
       syncAgain=false;
       restorePending();
@@ -1297,6 +1534,8 @@ window.addEventListener('focus',()=>{if(['home','records','result'].includes(mod
 
 function changeAccount(user){
   if((user?.id||'')===accountId) return;
+  $('adminButton').hidden=true;
+  clearAdminView();
   if(duel) resetDuel();
   const reopenBoard=mode==='login'&&loginFromBoard&&user;
   syncJob=null;
@@ -1359,6 +1598,7 @@ $('profileAction').onclick=async()=>{
 $('switchLogin').onclick=()=>setLoginMode(loginAction==='login'?'signup':'login');
 $('linkAccount').onclick=()=>setLoginMode('link');
 const loginMessages={
+  blocked:'관리자가 차단한 계정입니다.',
   invalid_credentials:'아이디와 비밀번호를 확인하세요.',
   invalid_id:'아이디는 한글, 영문, 숫자, 밑줄로 3~20자까지 입력하세요.',
   nickname:'닉네임은 한글, 영문, 숫자, 밑줄로 1~12자까지 입력하세요.',
@@ -1615,6 +1855,7 @@ times.forEach(button=>button.onclick=()=>{
   beep(460);
 });
 function show(modeName) {
+  if(mode==='adminPanel'&&modeName!=='adminPanel') clearAdminView();
   if(mode==='board'&&modeName!=='board') cancelBoardRequest();
   mode=modeName;
   $('home').hidden=['play','countdown','paused','result'].includes(mode);
@@ -1622,7 +1863,7 @@ function show(modeName) {
   $('game').hidden=!$('home').hidden || mode==='result';
   $('land').hidden=$('stars').hidden=!$('game').hidden;
   $('game').inert=mode!=='play';
-  for(const id of ['lobby','verdict','guide','paused','result','countdown','login','records','trainer','board']) $(id).hidden=mode!==id;
+  for(const id of ['adminPanel','lobby','verdict','guide','paused','result','countdown','login','records','trainer','board']) $(id).hidden=mode!==id;
 }
 $('help').onclick=()=>{
   show('guide');
@@ -1686,8 +1927,14 @@ function createOrJoin(action,pin=''){
 }
 async function matchRequest(match,action){
   const sent=performance.now();
+  const headers={apikey:publicKey,'Content-Type':'application/json'};
+  if(accountId){
+    const {data}=await cloud.auth.getSession();
+    if(!data.session) throw Error('세션 만료');
+    headers.Authorization='Bearer '+data.session.access_token;
+  }
   const response=await fetch(projectURL+'/rest/v1/rpc/pulse_tap_duel',{
-    method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},
+    method:'POST',headers,
     body:JSON.stringify({p_action:action,p_key:match.key,p_pin:match.pin,
       p_seconds:match.seconds,p_score:match.score}),
     signal:AbortSignal.timeout(4800)
@@ -1731,6 +1978,7 @@ async function pollMatch(match){
     match.busy=false;
   }
   if(match!==duel) return;
+  if(data.error==='blocked') return blockedAccount();
   if(data.error) return stopMatch(duelErrors[data.error]||duelErrors.missing);
   match.lastResponse=performance.now();
   match.pin=data.pin;
@@ -2115,7 +2363,10 @@ window.addEventListener('resize',resize);
 window.addEventListener('keydown',e=>{
   if(e.repeat||!$('rotate').hidden) return;
   if(e.key==='Escape'){
-    if(mode==='lobby') leaveLobby();
+    if(mode==='adminPanel'){
+      if(!adminSaving) adminOperation?$('adminCancel').click():goHome();
+    }
+    else if(mode==='lobby') leaveLobby();
     else if(mode==='verdict'&&!duel) goHome();
     else if(mode==='guide') closeGuide();
     else if(['trainer','login','records','board'].includes(mode)) goHome();
